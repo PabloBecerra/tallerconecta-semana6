@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10252b">
+<meta name="description" content="TallerConecta: prototipo académico de captura de datos, control de órdenes de reparación y pago simulado.">
+<title>TallerConecta · Semana 6 — Prototipo de entradas y controles GUI</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#172e35;--ink2:#324e57;--muted:#59717b;--soft:#71838a;
+  --canvas:#f3f6f6;--surface:#fff;--subtle:#f6f9f8;--border:#dce5e3;
+  --dark:#10252b;--dark2:#19343d;--accent:#08776c;--accent2:#0a665d;--pale:#e3f5f0;
+  --green:#12654b;--green-bg:#e1f4e9;--amber:#815213;--amber-bg:#fff1d8;--blue:#335d91;--blue-bg:#e8f0fd;--red:#a43b3b;--red-bg:#fff0ef;
+  --shadow:0 10px 30px rgba(19,49,51,.045);
+  --radius:18px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font-size:15px;line-height:1.55;min-width:320px}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,a:focus-visible{outline:3px solid #21b8a3;outline-offset:3px}
+a{color:var(--accent2)}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+.skip-link{position:absolute;top:-100px;left:12px;background:#fff;padding:9px 16px;z-index:1000;border-radius:8px}
+.skip-link:focus{top:12px}
+.app{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh}
+.side{background:var(--dark);color:#e8f3f1;padding:30px 18px 20px;display:flex;flex-direction:column;gap:40px;position:sticky;top:0;height:100vh}
+.identity{padding:0 10px;display:flex;gap:12px;align-items:center}
+.logomark{width:44px;height:44px;border-radius:13px;background:#15a18d;color:white;display:grid;place-items:center;box-shadow:0 6px 24px rgba(6,153,126,.18)}
+.brand{font-size:19px;font-weight:780;letter-spacing:-.5px;line-height:1.16;color:white}
+.brand small{display:block;font-size:10px;letter-spacing:1.35px;text-transform:uppercase;font-weight:700;color:#90b2b7;margin-top:6px}
+.side-group-title{font-size:11px;color:#849ea6;text-transform:uppercase;letter-spacing:1.6px;font-weight:780;padding:0 15px;margin-bottom:11px}
+.nav{display:grid;gap:7px}
+.nav button{background:none;border:0;border-radius:11px;color:#bbd0d2;display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:48px;width:100%;text-align:left;font-size:14px;font-weight:610;transition:background .18s ease,color .18s ease}
+.nav button:hover{background:#24414a;color:#fff}
+.nav button[aria-current="page"]{background:#2b4c51;color:#fff;box-shadow:inset 3px 0 0 #52d5ba}
+.nav .count{background:#edaa60;color:#271900;border-radius:100px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:auto;min-width:24px;text-align:center}
+.side-bottom{margin-top:auto;display:grid;gap:20px}
+.side-help{background:#18363d;border:1px solid #2e5158;border-radius:15px;padding:18px 16px;display:grid;gap:9px}
+.side-help strong{font-size:13px;color:#fff}
+.side-help p{margin:0;color:#b4c8c9;font-size:12px;line-height:1.6}
+.side-foot{font-size:11px;padding:0 12px;color:#779aa1}
+.main{min-width:0;padding:32px clamp(22px,4.3vw,78px) 38px;max-width:1500px;width:100%;margin:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:34px;margin-bottom:37px}
+.crumb{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;font-weight:600}
+.crumb strong{color:var(--ink)}
+.toptools{display:flex;align-items:center;gap:14px}
+.demo-pill{border:1px solid #e8ce9e;background:#fffaee;color:#7c5518;padding:7px 12px;border-radius:100px;font-size:11px;font-weight:780;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.demo-dot{height:7px;width:7px;border-radius:50%;background:#d28b20}
+.reset-btn{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:7px;color:var(--muted);font-size:12px;font-weight:700;border-radius:8px}
+.reset-btn:hover{color:var(--accent)}
+.pagehead{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:24px}
+.eyebrow{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:1.85px;color:var(--accent);margin-bottom:8px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(28px,3vw,39px);line-height:1.19;letter-spacing:-1.5px;margin-bottom:8px;font-weight:790}
+h2{font-size:19px;letter-spacing:-.45px;font-weight:780;line-height:1.35;margin:0}
+h3{font-size:16px;letter-spacing:-.25px;line-height:1.35;margin:0}
+.lead{color:var(--muted);max-width:700px;margin:0;font-size:14px}
+.page-actions{display:flex;gap:10px}
+.btn{min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;font-weight:760;display:inline-flex;align-items:center;gap:9px;justify-content:center;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;white-space:nowrap;text-decoration:none}
+.btn:not(:disabled):hover{background:var(--accent2);transform:translateY(-1px)}
+.btn.secondary{border-color:var(--border);background:#fff;color:var(--ink)}
+.btn.secondary:not(:disabled):hover{border-color:#accdc3;background:var(--subtle)}
+.btn.ghost{background:transparent;color:var(--accent);padding-left:8px;padding-right:8px}
+.btn.ghost:not(:disabled):hover{background:var(--pale)}
+.btn.danger{background:#fff;border-color:#eccaca;color:var(--red)}
+.btn.danger:not(:disabled):hover{background:var(--red-bg)}
+.btn.small{min-height:37px;padding:7px 12px;font-size:12px}
+.btn.wide{width:100%;min-height:49px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:19px}
+.kpi,.panel,.highlight{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi{padding:22px 24px 20px;position:relative;min-height:140px;overflow:hidden}
+.kpi-name{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;font-weight:640}
+.kpi-icon{width:30px;height:30px;background:#eaf5f2;color:var(--accent);border-radius:9px;display:grid;place-items:center}
+.kpi strong{font-size:36px;font-weight:760;letter-spacing:-1.4px;line-height:1.3;display:block;margin-top:14px}
+.kpi small{color:var(--muted);font-size:12px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,.88fr);gap:18px;align-items:start}
+.panel{padding:24px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px}
+.panel-head .muted{font-size:12px}
+.muted{color:var(--muted)}
+.kicker{font-size:11px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.orderrow{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid #ecf1ef}
+.orderrow:first-of-type{border-top:0}
+.order-icon{height:40px;width:40px;display:grid;place-items:center;background:#edf4f2;border:1px solid #e3edeb;border-radius:12px;color:var(--ink2)}
+.ordertext{min-width:0;flex:1}
+.ordertext strong{display:block;font-size:13px;color:var(--ink)}
+.ordertext .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.order-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:5px 10px;font-size:11px;font-weight:730;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;background:currentColor;border-radius:100%}
+.chip.ready{background:var(--green-bg);color:var(--green)}.chip.progress{background:var(--blue-bg);color:var(--blue)}.chip.pending{background:var(--amber-bg);color:var(--amber)}.chip.paid{background:var(--pale);color:var(--accent2)}
+.highlight{padding:25px;background:#e4f3ed;border:1px solid #c6e4d8;box-shadow:none}
+.highlight .iconbox{background:#c5e8d7;color:#0e6c53;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;margin-bottom:17px}
+.highlight h2{font-size:21px;margin-bottom:12px}
+.highlight p{color:#3b6760;font-size:13px;line-height:1.7;margin-bottom:20px}
+.mini-info{display:flex;align-items:center;gap:8px;margin-top:19px;color:var(--muted);font-size:12px;line-height:1.5}
+.orders-layout{display:grid;grid-template-columns:minmax(275px,.92fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.selector{display:grid;gap:9px}
+.select-order{width:100%;background:#fff;text-align:left;display:flex;gap:12px;align-items:center;padding:15px;border:1px solid var(--border);border-radius:13px;min-height:95px}
+.select-order:hover{border-color:#8fbbb0;background:#fbfefd}
+.select-order[aria-pressed="true"]{background:#f0faf5;border-color:#51a48b;box-shadow:inset 3px 0 0 #0c9277}
+.select-order .ordertext{flex:1}
+.order-id{font-size:12px;font-weight:800;color:var(--accent2);margin-bottom:3px}
+.line{height:1px;background:var(--border);margin:22px 0}
+.detail-title{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.detail-title .item-title{font-size:21px;font-weight:780;letter-spacing:-.6px;line-height:1.35;margin:4px 0 6px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:19px 26px;margin:20px 0 0}
+.detail-grid dt{font-size:12px;color:var(--muted);margin-bottom:4px}
+.detail-grid dd{margin:0;font-size:13px;font-weight:680}
+.details-note{padding:16px 18px;background:var(--subtle);border:1px solid #e8efec;border-radius:12px;color:var(--ink2);font-size:13px;margin-top:22px}
+.details-note b{display:block;font-size:12px;color:var(--ink);margin-bottom:5px}
+.service-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-top:1px solid #edf0ef}
+.service-row:first-child{border-top:0}
+.service-row .name{font-size:13px;font-weight:720}.service-row .descr{font-size:12px;color:var(--muted);margin-top:4px}
+.service-action{display:flex;gap:12px;align-items:center}
+.price{font-size:14px;font-weight:800;white-space:nowrap}
+.process-step{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--border);border-radius:12px;background:white;margin-bottom:23px}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:740}
+.step .num{background:#edf2f1;border:1px solid var(--border);color:var(--ink2);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.step.is-active{color:var(--accent2)}.step.is-active .num{background:var(--accent);color:white;border-color:var(--accent)}
+.step.done .num{background:var(--green-bg);border-color:#b8ddc9;color:var(--green)}
+.step-arrow{color:#b8c6c7}
+.cart-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.83fr);gap:18px;align-items:start}
+.cart-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:21px 0;border-top:1px solid var(--border);align-items:center}
+.cart-item:first-of-type{border-top:0}
+.cart-item .ci-icon{width:42px;height:42px;background:#f0f6f4;border-radius:12px;display:grid;place-items:center;color:var(--accent)}
+.cart-item .item-sub{color:var(--muted);font-size:12px;margin-top:4px}
+.item-right{text-align:right;display:grid;gap:9px;justify-items:end}
+.qtybox{display:flex;align-items:center;gap:3px;border:1px solid var(--border);border-radius:9px;height:36px}
+.qtybox button{border:0;background:none;display:grid;place-items:center;width:36px;height:36px;color:var(--ink);border-radius:7px}
+.qtybox button:hover{background:var(--pale)}
+.qtybox output{font-size:13px;min-width:20px;text-align:center;font-weight:700}
+.delete-link{border:0;background:transparent;color:var(--red);padding:6px 2px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.summary{position:sticky;top:25px}
+.summary-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;font-size:13px;color:var(--muted)}
+.summary-line strong{color:var(--ink)}
+.summary-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:19px 0 20px;margin-top:6px}
+.summary-total b{font-size:22px;letter-spacing:-.75px}
+.trust{display:flex;align-items:start;gap:9px;margin-top:14px;font-size:12px;color:var(--muted)}
+.empty{padding:46px 18px;text-align:center;max-width:610px;margin:12px auto}
+.empty-icon{width:64px;height:64px;border-radius:20px;margin:0 auto 19px;background:#e8f2ef;color:var(--accent);display:grid;place-items:center}
+.empty h2{font-size:22px;margin-bottom:8px}.empty p{font-size:13px;color:var(--muted);max-width:340px;margin:0 auto 22px}
+.feedback{display:flex;gap:12px;align-items:start;border-radius:12px;padding:15px 17px;font-size:13px;margin:0 0 18px}
+.feedback.warn{background:var(--amber-bg);color:#754a16}.feedback.error{background:var(--red-bg);color:#913434}.feedback.success{background:var(--green-bg);color:#185c44}
+.receipt{max-width:710px;margin:0 auto;background:white;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:36px clamp(22px,4vw,44px)}
+.receipt-icon{width:55px;height:55px;border-radius:17px;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin-bottom:17px}
+.receipt h2{font-size:27px;line-height:1.24;letter-spacing:-.7px;margin-bottom:6px}
+.receipt dl{margin:20px 0}.receipt dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.receipt dt{color:var(--muted)}.receipt dd{margin:0;font-weight:700;text-align:right}
+.receipt-items{margin:20px 0 8px}
+.receipt-items > div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #ebf0ee;font-size:13px}
+.receipt-sum{display:flex;justify-content:space-between;padding:19px 0 0;font-weight:800;font-size:17px}.receipt-sum strong{font-size:25px}
+.receipt-note{margin:20px 0;padding:14px 16px;color:#85591e;background:#fff3e2;border-left:3px solid #da9b40;border-radius:6px;font-size:12px}
+.receipt-actions{display:flex;gap:11px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.appfoot{padding-top:36px;color:#83949a;font-size:11px}
+.mobile-nav,.mobile-brand{display:none}
+.toast{position:fixed;bottom:23px;right:24px;background:#123c34;color:white;padding:13px 16px;border-radius:12px;box-shadow:0 14px 38px #0019;display:flex;align-items:center;gap:10px;z-index:30;font-size:13px;font-weight:650;max-width:min(390px,calc(100vw - 32px))}
+.toast[hidden]{display:none}
+.backdrop{position:fixed;inset:0;background:rgba(8,26,31,.58);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.backdrop.open{display:flex}
+.dialog{width:min(490px,100%);max-height:calc(100vh - 45px);overflow:auto;background:white;border-radius:22px;padding:30px;box-shadow:0 28px 90px rgba(4,26,28,.3);position:relative}
+.dialog .close{border:0;background:#f0f5f3;color:var(--muted);width:38px;height:38px;display:grid;place-items:center;border-radius:10px;position:absolute;right:22px;top:20px}
+.dialog .close:hover{color:var(--ink);background:#e7efec}
+.dialog h2{font-size:24px;letter-spacing:-.7px;margin-bottom:9px}
+.dialog p{font-size:13px;color:var(--muted);margin:0 0 18px}
+.gateway{border:1px solid var(--border);background:#f8faf9;border-radius:12px;padding:15px;display:flex;align-items:center;gap:12px;margin:20px 0}
+.gateway span{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.gateway-logo{width:42px;height:42px;border-radius:12px;background:#e4f0f0;color:#0d6358;display:grid;place-items:center}
+.dialog-total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding:18px 0 10px;font-size:13px}.dialog-total strong{font-size:23px}
+.dialog-actions{display:grid;gap:9px;margin-top:14px}
+.dialog-actions .other{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dialog-foot{font-size:11px;color:var(--muted);text-align:center;margin-top:16px}
+
+/* Semana 6 — prototipo de entradas con controles GUI */
+.form-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(275px,.72fr);align-items:start;gap:18px}
+.form-section{padding:0 0 21px;margin:0 0 22px;border:0;border-bottom:1px solid var(--border)}
+.form-section:last-of-type{border-bottom:0;margin-bottom:10px}
+.form-section legend{display:block;width:100%;font-weight:800;font-size:15px;margin-bottom:7px;color:var(--ink)}
+.form-help{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 19px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:750;color:var(--ink2)}
+.field .required{color:#a43b3b}
+.field :is(input,select,textarea){border:1px solid #b9c9c9;border-radius:10px;background:#fff;color:var(--ink);min-height:46px;display:block;width:100%;padding:11px 12px;box-shadow:0 1px 2px #18331a08;font-size:14px;outline-offset:3px}
+.field textarea{resize:vertical;min-height:112px;line-height:1.55}
+.field :is(input,select,textarea):focus{outline:2px solid #08776c;outline-offset:1px;border-color:#08776c}
+.field :is(input,select,textarea):user-invalid{border-color:#bf6c61}
+.field small{color:var(--muted);font-size:11px;line-height:1.5}
+.form-choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice{min-height:43px;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--border);padding:8px 12px;border-radius:10px;background:#fbfdfc;font-size:13px;font-weight:650;cursor:pointer}
+.choice input{accent-color:var(--accent);width:16px;height:16px}
+.check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;line-height:1.5;color:var(--ink2)}
+.check-row input{accent-color:var(--accent);width:18px;height:18px;margin:2px 0 0;flex-shrink:0}
+.preview-box{position:sticky;top:22px}
+.preview-grid{display:grid;gap:15px;margin:19px 0}
+.preview-grid div{border-bottom:1px solid var(--border);padding-bottom:10px}
+.preview-grid dt{font-size:11px;color:var(--muted)}
+.preview-grid dd{margin:3px 0 0;font-size:13px;font-weight:760;overflow-wrap:anywhere}
+.notice{padding:12px 13px;background:#f0f7f4;border:1px solid #d6e7e0;border-radius:10px;display:flex;gap:10px;align-items:flex-start;color:#325b55;font-size:12px;line-height:1.6}
+.form-actions{display:flex;gap:11px;justify-content:space-between;align-items:center;margin-top:19px;flex-wrap:wrap}
+.form-error{background:var(--red-bg);border:1px solid #eac1bc;color:#93342f;border-radius:11px;padding:13px 15px;font-size:12px;margin:14px 0}
+.form-error[hidden]{display:none}
+.confirm-panel{border:1px solid #b8dacd;background:#f0faf5;border-radius:16px;padding:24px;margin-bottom:21px}
+.confirm-panel h2{font-size:23px;margin:10px 0 6px}
+.confirm-id{font-size:26px;font-weight:830;letter-spacing:-.6px}
+.confirm-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.confirm-meta span{background:white;border:1px solid #d4e7db;border-radius:9px;padding:8px 12px;font-size:12px}
+.process-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.process-flow div{background:#f1f7f5;border:1px solid #dbeae6;padding:10px 7px;border-radius:9px;font-size:11px;text-align:center;color:var(--accent2);font-weight:750}
+@media(max-width:1100px){.form-layout{grid-template-columns:1fr}.preview-box{position:static}}
+@media(max-width:760px){.mobile-nav{grid-template-columns:repeat(5,1fr)}.mobile-nav button{font-size:9px;gap:2px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-actions{align-items:stretch;flex-direction:column-reverse}.form-actions .btn{width:100%}.process-flow{grid-template-columns:repeat(2,1fr)}}
+
+@media (max-width:1100px){.app{grid-template-columns:216px minmax(0,1fr)}.main{padding-left:26px;padding-right:26px}.side{padding-left:12px;padding-right:12px}.two-col,.orders-layout,.cart-layout{grid-template-columns:1fr}.summary{position:static}.highlight{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.highlight .iconbox{margin:0}.highlight h2{margin:0}.highlight p{margin:0;flex:1;min-width:180px}.highlight .btn{margin-left:auto}}
+@media (max-width:760px){.app{display:block}.side{display:none}.mobile-brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;color:var(--ink)}.mobile-brand .logomark{height:33px;width:33px;border-radius:10px}.main{padding:18px 16px calc(100px + env(safe-area-inset-bottom))}.topline{margin-bottom:28px}.crumb{display:none}.toptools{gap:6px}.demo-pill{padding:6px 9px;font-size:10px}.reset-btn span{display:none}.reset-btn{padding:7px}.pagehead{align-items:start;flex-direction:column;gap:15px}.page-actions{width:100%}.page-actions .btn{flex:1}.kpis{grid-template-columns:repeat(3,1fr);gap:8px}.kpi{padding:14px 12px;min-height:114px;border-radius:13px}.kpi-name{font-size:11px;line-height:1.3;gap:5px}.kpi-icon{display:none}.kpi strong{font-size:28px;margin-top:16px}.kpi small{font-size:10px}.panel{padding:18px;border-radius:15px}.highlight{display:block;padding:20px}.highlight .iconbox{margin-bottom:14px}.highlight h2{margin-bottom:9px}.highlight p{margin-bottom:16px}.highlight .btn{width:100%}.orderrow{flex-wrap:wrap}.order-actions{width:100%;justify-content:space-between;padding-left:54px}.mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #d9e4e0;padding:9px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #1232}.mobile-nav button{border:0;background:transparent;color:#647b82;min-height:52px;display:grid;place-items:center;align-content:center;gap:3px;font-size:10px;font-weight:680;border-radius:10px;position:relative}.mobile-nav button[aria-current=page]{color:var(--accent2);background:#e8f6f0}.mobile-nav .count{position:absolute;right:12%;top:0;background:#edaa60;border-radius:100px;color:#261b0c;padding:0 5px;min-width:18px;font-size:10px}.toast{bottom:calc(81px + env(safe-area-inset-bottom));left:12px;right:12px}.dialog{padding:24px 20px;border-radius:17px}.dialog-actions .other{grid-template-columns:1fr 1fr}}
+@media (max-width:410px){.kpi small{display:none}.kpi strong{font-size:27px}.detail-grid{grid-template-columns:1fr 1fr}.cart-item{grid-template-columns:36px 1fr}.cart-item .ci-icon{height:36px;width:36px}.cart-item .item-right{grid-column:2;display:flex;width:100%;justify-content:space-between;align-items:center;flex-direction:row-reverse}.service-row{flex-wrap:wrap}.service-action{margin-left:auto}.receipt dl div{flex-wrap:wrap}.receipt dd{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.side,.topline,.pagehead,.appfoot,.mobile-nav,.receipt-actions,.toast,.backdrop{display:none!important}.app{display:block}.main{padding:0;max-width:100%}.receipt{box-shadow:none;border:0;padding:0;max-width:100%}.receipt-note{border:1px solid #e9cfa5}.receipt h2{font-size:25px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<div class="app">
+  <aside class="side" aria-label="Menú principal">
+    <div class="identity"><span class="logomark" id="logoDesktop"></span><div class="brand">TallerConecta<small>Gestión de reparaciones</small></div></div>
+    <div><div class="side-group-title">Espacio de trabajo</div><nav class="nav" aria-label="Navegación principal" id="desktopNav"></nav></div>
+    <div class="side-bottom"><div class="side-help"><strong>Un taller más organizado</strong><p>Seguimiento de órdenes, presupuestos y pagos desde un solo lugar.</p></div><div class="side-foot">Prototipo académico · Semana 6</div></div>
+  </aside>
+  <div class="main" id="main-content" tabindex="-1">
+    <div class="topline"><div class="mobile-brand"><span class="logomark" id="logoMobile"></span>TallerConecta</div><div class="crumb"><span>TallerConecta</span><span id="crumbChevron"></span><strong id="crumbCurrent">Panel general</strong></div><div class="toptools"><span class="demo-pill"><span class="demo-dot"></span> DEMOSTRACIÓN</span><button class="reset-btn" id="reset" type="button" title="Restablecer datos de demostración" aria-label="Restablecer demostración"><span id="resetIcon"></span><span>Reiniciar demo</span></button></div></div>
+    <main id="view" tabindex="-1"></main>
+    <footer class="appfoot">TallerConecta · Prototipo académico · Datos ficticios · No se procesan pagos reales</footer>
+  </div>
+</div>
+<nav class="mobile-nav" aria-label="Navegación móvil" id="mobileNav"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="backdrop" id="paymentBackdrop" aria-hidden="true"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="paymentTitle" aria-describedby="paymentDescription"><button type="button" class="close" data-action="cancel-payment" aria-label="Cerrar ventana de pago" id="dialogClose"></button><div class="eyebrow">Paso 2 de 3 · Pago</div><h2 id="paymentTitle">Simulación de Webpay Plus</h2><p id="paymentDescription">Así se vería el inicio del pago. En una integración real, el navegador redirige a Transbank. No ingreses datos bancarios.</p><div class="gateway"><span class="gateway-logo" id="gatewayIcon"></span><div><strong>Webpay Plus</strong><span>Modo demostración · Sin transacciones reales</span></div></div><div class="dialog-total"><span>Monto de la orden OT-1042</span><strong id="modalTotal">$0</strong></div><div class="dialog-actions"><button class="btn wide" type="button" data-action="approve-payment" id="approvePayment"><span id="approveIcon"></span>Simular pago aprobado</button><div class="other"><button class="btn secondary wide" type="button" data-action="reject-payment">Simular rechazo</button><button class="btn secondary wide" type="button" data-action="cancel-payment">Cancelar</button></div></div><div class="dialog-foot">No se cobra dinero ni se solicitan tarjetas.</div></section></div>
+<script>
+'use strict';
+const iconPaths={
+ gear:'<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19 13.5a1.5 1.5 0 0 0 .3 1.6l.1.1-2 2-.1-.1a1.5 1.5 0 0 0-1.6-.3 1.5 1.5 0 0 0-.9 1.3V19h-3v-.9a1.5 1.5 0 0 0-.9-1.3 1.5 1.5 0 0 0-1.6.3l-.1.1-2-2 .1-.1a1.5 1.5 0 0 0 .3-1.6 1.5 1.5 0 0 0-1.3-.9H5v-3h.9a1.5 1.5 0 0 0 1.3-.9 1.5 1.5 0 0 0-.3-1.6L6.8 7l2-2 .1.1a1.5 1.5 0 0 0 1.6.3 1.5 1.5 0 0 0 .9-1.3V4h3v.9a1.5 1.5 0 0 0 .9 1.3 1.5 1.5 0 0 0 1.6-.3L17 5.8l2 2-.1.1a1.5 1.5 0 0 0-.3 1.6 1.5 1.5 0 0 0 1.3.9h.9v3h-.9a1.5 1.5 0 0 0-.9.1Z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5V2h6v1.5M9 9h6M9 13h6M9 17h4"/>',
+ cart:'<circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.2 11.5a2 2 0 0 0 2 1.5H19a2 2 0 0 0 2-1.6L22 8H5"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ chevron:'<path d="m9 18 6-6-6-6"/>',
+ arrow:'<path d="M5 12h14m-7-7 7 7-7 7"/>',
+ left:'<path d="M19 12H5m7 7-7-7 7-7"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ checkcircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ activity:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ box:'<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 5 9-5M12 12.5V21"/>',
+ wrench:'<path d="M14.7 6.2a6 6 0 0 0-7.6 7.6l-4.4 4.4a2 2 0 0 0 2.8 2.8l4.4-4.4a6 6 0 0 0 7.6-7.6l-3.6 3.6-3.2-.8-.8-3.2 4.8-2.4Z"/>',
+ minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ trash:'<path d="M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+ credit:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
+ shield:'<path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+ restart:'<path d="M3 11a9 9 0 1 1 2 6M3 4v7h7"/>',
+ printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6v-8Z"/>',
+ x:'<path d="m5 5 14 14M19 5 5 19"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/>',
+ alert:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
+ laptop:'<rect x="4" y="4" width="16" height="12" rx="1"/><path d="M2 20h20l-2-4H4l-2 4Z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/>'};
+function ic(name,size=19){return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||iconPaths.info}</svg>`}
+const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+const makeOrders=()=>[
+  {id:'OT-1042',device:'Notebook Lenovo IdeaPad',client:'Cliente de prueba',status:'Listo para pago',tech:'Técnico A',problem:'El equipo no enciende al conectar el cargador.',diagnosis:'Requiere cambio de conector de alimentación y limpieza interna.',items:[{id:'diag',label:'Diagnóstico técnico',detail:'Inspección y pruebas de encendido',price:15000,fixed:true},{id:'conector',label:'Conector DC de reemplazo',detail:'Repuesto compatible',price:22000,fixed:false},{id:'reparacion',label:'Servicio de reparación',detail:'Instalación y pruebas de funcionamiento',price:28000,fixed:true}]},
+  {id:'OT-1043',device:'Microondas Samsung',client:'Cliente de prueba',status:'En reparación',tech:'Técnico B',problem:'No calienta correctamente.',diagnosis:'En proceso de diagnóstico.',items:[]},
+  {id:'OT-1044',device:'Licuadora Oster',client:'Cliente de prueba',status:'Pendiente',tech:'Sin asignación',problem:'Se detiene durante su uso.',diagnosis:'Pendiente de diagnóstico.',items:[]}
+];
+let orders=makeOrders(),page='registro',activeOrder='OT-1042',cart={},receipt=null,paymentOpen=false,lastFocus=null,feedback=null;
+const root=document.getElementById('view'),backdrop=document.getElementById('paymentBackdrop'),toast=document.getElementById('toast');
+const getItem=id=>orders.find(o=>o.id==='OT-1042').items.find(x=>x.id===id);
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const cartTotal=()=>Object.entries(cart).reduce((s,[id,q])=>s+getItem(id).price*q,0);
+const ready=()=>orders.find(o=>o.id==='OT-1042').status==='Listo para pago';
+const statusChip=s=>`<span class="chip ${s==='Listo para pago'?'ready':s==='En reparación'?'progress':s==='Pagado'?'paid':'pending'}">${s}</span>`;
+const btn=(label,action,variant='secondary',extra='')=>`<button class="btn ${variant}" data-action="${action}" type="button" ${extra}>${label}</button>`;
+const navItems=[['panel','Panel general','grid'],['registro','Nueva orden','plus'],['ordenes','Órdenes','orders'],['carrito','Carrito','cart'],['comprobante','Comprobante','receipt']];
+const titles={panel:'Panel general',registro:'Registro de nueva orden',ordenes:'Órdenes de trabajo',carrito:'Carrito de compras',comprobante:'Comprobante de pago'};
+function showToast(txt){toast.innerHTML=`${ic('checkcircle',18)}<span>${txt}</span>`;toast.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.hidden=true,3500)}
+function go(to,{focus=true}={}){if(to==='registro' && page!=='registro'){createdId=null;registrationFeedback=null;}page=to;feedback=null;render();if(focus){root.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}}
+function renderNav(){const desktop=document.getElementById('desktopNav'),mobile=document.getElementById('mobileNav');const html=mobileMode=>navItems.map(([key,label,icon])=>`<button type="button" data-page="${key}" ${page===key?'aria-current="page"':''} aria-label="${label}${key==='carrito'?`, ${count()} artículos`:''}">${ic(icon,mobileMode?20:19)}<span>${label}</span>${key==='carrito'?`<span class="count" aria-hidden="true">${count()}</span>`:''}</button>`).join('');desktop.innerHTML=html(false);mobile.innerHTML=html(true)}
+function heading(eyebrow,title,subtitle,action=''){return `<div class="pagehead"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="lead">${subtitle}</p></div>${action?`<div class="page-actions">${action}</div>`:''}</div>`}
+function render(){renderNav();document.getElementById('crumbCurrent').textContent=titles[page];root.innerHTML=({panel:panelView,registro:registerView,ordenes:ordersView,carrito:cartView,comprobante:receiptView}[page])()}
+
+let createdId=null, registrationFeedback=null, submissionLock=false;
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nextOrder=()=>`OT-${String(1042+orders.length)}`;
+const formNow=()=>new Date().toLocaleString('es-CL',{dateStyle:'medium',timeStyle:'short'});
+function registerView(){
+ if(createdId && registrationFeedback?.success){const o=orders.find(x=>x.id===createdId);return `${heading('Captura de datos','Orden ingresada correctamente','Se validaron los datos, se generó un identificador único y se actualizó el listado de órdenes.')}
+ <div class="confirm-panel" role="status"><span class="chip ready">Registro completado</span><h2>Recepción registrada</h2><div class="confirm-id">${safe(o.id)}</div><p class="lead">El equipo quedó registrado con estado pendiente. No se notificó a ningún servicio externo.</p><div class="confirm-meta"><span><b>Cliente:</b> ${o.client}</span><span><b>Equipo:</b> ${o.device}</span><span><b>Estado:</b> ${o.status}</span></div></div>
+ <div class="process-flow" aria-label="Etapas completadas"><div>1. Captura</div><div>2. Validación</div><div>3. Procesamiento</div><div>4. Resultado</div></div>
+ <div class="page-actions">${btn(`Ver orden registrada ${ic('arrow',16)}`,'to-created')}${btn(`${ic('plus',16)} Nueva recepción`,'new-again','secondary')}</div>
+ <div class="mini-info">${ic('shield',16)} Datos almacenados solamente en la memoria del navegador durante esta demostración.</div>`}
+ return `${heading('Entrada de datos','Nueva orden de reparación','Registra los datos de recepción. Los campos obligatorios se validan antes de crear la orden.')}
+ <div class="form-layout"><section class="panel"><form id="newOrderForm" novalidate autocomplete="off">
+ <fieldset class="form-section"><legend>1. Identificación del cliente</legend><p class="form-help">Captura directa mediante teclado o pantalla táctil. Los campos se agrupan según su finalidad.</p>
+ <div class="form-grid"><div class="field"><label for="customerName">Nombre completo <span class="required" aria-hidden="true">*</span></label><input id="customerName" name="customerName" placeholder="Ej.: Ana Pérez" required minlength="3" maxlength="120" aria-describedby="nameHint"><small id="nameHint">Entre 3 y 120 caracteres.</small></div>
+ <div class="field"><label for="customerEmail">Correo electrónico <span class="required" aria-hidden="true">*</span></label><input id="customerEmail" name="customerEmail" type="email" placeholder="cliente@ejemplo.cl" maxlength="160" required inputmode="email" autocomplete="off"><small>Se verifica el formato antes de registrar.</small></div>
+ <div class="field"><label for="customerPhone">Teléfono móvil <span class="required" aria-hidden="true">*</span></label><input id="customerPhone" name="customerPhone" type="tel" placeholder="912345678" inputmode="numeric" pattern="9[0-9]{8}" minlength="9" maxlength="9" required aria-describedby="phoneHint"><small id="phoneHint">Nueve dígitos, comenzando con 9 (sin +56).</small></div>
+ <div class="field"><label for="createdAt">Fecha y hora de recepción</label><input id="createdAt" value="${formNow()}" readonly aria-describedby="timeHint"><small id="timeHint">Generada automáticamente por el sistema.</small></div></div></fieldset>
+ <fieldset class="form-section"><legend>2. Datos del equipo</legend><p class="form-help">Utiliza listas desplegables cuando los valores son conocidos, para reducir errores de digitación.</p>
+ <div class="form-grid"><div class="field"><label for="deviceType">Categoría <span class="required" aria-hidden="true">*</span></label><select id="deviceType" name="deviceType" required><option value="">Seleccionar categoría</option><option>Notebook</option><option>Computador de escritorio</option><option>Teléfono</option><option>Televisor</option><option>Electrodoméstico</option><option>Otro dispositivo</option></select></div>
+ <div class="field"><label for="brand">Marca <span class="required" aria-hidden="true">*</span></label><input id="brand" name="brand" placeholder="Ej.: Samsung" minlength="2" maxlength="70" required></div>
+ <div class="field"><label for="model">Modelo (opcional)</label><input id="model" name="model" placeholder="Ej.: NP350" maxlength="70"></div>
+ <div class="field"><label for="serial">N.º de serie (opcional)</label><input id="serial" name="serial" placeholder="Ej.: SN-123456" maxlength="100" aria-describedby="serialHint"><small id="serialHint">Ayuda a diferenciar equipos similares.</small></div>
+ <div class="field full"><label for="issue">Descripción de la falla <span class="required" aria-hidden="true">*</span></label><textarea id="issue" name="issue" placeholder="Describa lo que ocurre, desde cuándo y en qué condiciones..." minlength="15" maxlength="600" required aria-describedby="issueHint"></textarea><small id="issueHint">Mínimo 15 caracteres; máximo 600.</small></div></div></fieldset>
+ <fieldset class="form-section"><legend>3. Clasificación de recepción</legend><p class="form-help">La prioridad permite ordenar la bandeja de trabajo. No constituye una promesa de plazo de reparación.</p><div class="form-choice" role="group" aria-label="Prioridad"><label class="choice"><input type="radio" name="priority" value="Normal" checked> Normal</label><label class="choice"><input type="radio" name="priority" value="Alta"> Alta</label></div></fieldset>
+ <label class="check-row"><input id="reviewed" name="reviewed" type="checkbox" required> <span>Confirmo que revisé los datos ingresados. <span class="required" aria-hidden="true">*</span></span></label>
+ <div id="formError" class="form-error" role="alert" hidden></div>
+ <div class="form-actions">${btn('Limpiar formulario','clear-register','secondary') }<button class="btn" type="submit" id="submitOrder">${ic('checkcircle',18)} Registrar orden ${ic('arrow',16)}</button></div></form></section>
+ <aside class="panel preview-box" aria-label="Vista previa de la orden"><div class="eyebrow">Vista previa</div><h2>Resumen de recepción</h2><p class="form-help">Este panel se actualiza mientras completas el formulario.</p>
+ <dl class="preview-grid"><div><dt>Número proyectado</dt><dd>${nextOrder()}</dd></div><div><dt>Cliente</dt><dd id="previewName">Sin ingresar</dd></div><div><dt>Equipo</dt><dd id="previewDevice">Sin seleccionar</dd></div><div><dt>Prioridad</dt><dd id="previewPriority">Normal</dd></div><div><dt>Estado inicial</dt><dd>Pendiente</dd></div></dl>
+ <div class="notice">${ic('shield',18)}<span>Prototipo educativo: usa datos ficticios. No hay servidor, base de datos ni envío de correos.</span></div>
+ <div class="process-flow" aria-label="Proceso de registro"><div>Captura</div><div>Validación</div><div>Alta de orden</div><div>Consulta</div></div></aside></div>`;
+}
+function updatePreview(){const f=document.getElementById('newOrderForm');if(!f)return;
+ const display=(id,txt)=>{const node=document.getElementById(id);if(node)node.textContent=txt};
+ const v=k=>f.elements[k].value.trim();
+ display('previewName',v('customerName')||'Sin ingresar');
+ display('previewDevice',[v('deviceType'),v('brand'),v('model')].filter(Boolean).join(' · ')||'Sin seleccionar');
+ display('previewPriority',f.querySelector('input[name="priority"]:checked')?.value||'Normal');
+}
+function submitRegistration(e){e.preventDefault();const f=e.target;if(submissionLock)return;
+ const error=document.getElementById('formError');error.hidden=true;
+ const name=f.elements.customerName.value.trim(), email=f.elements.customerEmail.value.trim(), phone=f.elements.customerPhone.value.trim();
+ const brand=f.elements.brand.value.trim(),model=f.elements.model.value.trim(),serial=f.elements.serial.value.trim(),issue=f.elements.issue.value.trim();
+ // Normalizar datos sin modificar la entrada original hasta confirmar.
+ f.elements.customerName.value=name;f.elements.customerEmail.value=email;f.elements.customerPhone.value=phone;
+ f.elements.brand.value=brand;f.elements.model.value=model;f.elements.serial.value=serial;f.elements.issue.value=issue;
+ if(!f.checkValidity()){
+  error.textContent='Revisa los campos obligatorios y sus formatos. El primer campo incorrecto aparecerá resaltado.';
+  error.hidden=false;f.reportValidity();return;
+ }
+ if(orders.some(o=>serial && o.serial && o.serial.toLowerCase()===serial.toLowerCase() && o.status==='Pendiente')){
+  error.textContent='Ya existe una orden pendiente para ese número de serie. Revisa el equipo antes de continuar.';
+  error.hidden=false;f.elements.serial.focus();return;
+ }
+ submissionLock=true;const id=nextOrder();
+ const rec={id,device:[f.elements.deviceType.value,brand,model].filter(Boolean).map(safe).join(' · '),client:safe(name),status:'Pendiente',tech:'Sin asignación',problem:safe(issue),diagnosis:'Pendiente de evaluación técnica.',items:[],email:safe(email),phone:safe(phone),serial,priority:f.querySelector('input[name="priority"]:checked').value,created:new Date().toISOString()};
+ orders.unshift(rec);createdId=id;registrationFeedback={success:true};activeOrder=id;submissionLock=false;go('registro');showToast('Orden creada: '+id);
+}
+
+function rowsCompact(){return orders.map(o=>`<div class="orderrow"><div class="order-icon">${ic('laptop',19)}</div><div class="ordertext"><strong>${o.id} · ${o.device}</strong><div class="meta">${o.tech}</div></div><div class="order-actions">${statusChip(o.status)}<button class="btn ghost small" type="button" data-open="${o.id}" aria-label="Ver detalle de ${o.id}">Ver detalle ${ic('arrow',15)}</button></div></div>`).join('')}
+function panelView(){const active=orders.filter(o=>o.status!=='Pagado').length;return `${heading('Resumen del taller','Control de reparaciones','Monitorea tus órdenes y consulta los presupuestos pendientes.',btn(`Ver todas las órdenes ${ic('arrow',17)}`,'to-orders','secondary'))}<section class="kpis" aria-label="Indicadores del taller"><div class="kpi"><div class="kpi-name"><span class="kpi-icon">${ic('orders',17)}</span>Órdenes activas</div><strong>${active}</strong><small>En seguimiento</small></div><div class="kpi"><div class="kpi-name"><span class="kpi-icon">${ic('clock',17)}</span>Listas para pago</div><strong>${orders.filter(o=>o.status==='Listo para pago').length}</strong><small>Pendientes de cobro</small></div><div class="kpi"><div class="kpi-name"><span class="kpi-icon">${ic('checkcircle',17)}</span>Pagos simulados</div><strong>${receipt?1:0}</strong><small>En esta demostración</small></div></section><div class="two-col"><section class="panel"><div class="panel-head"><h2>Órdenes recientes</h2><span class="muted">3 registros de ejemplo</span></div>${rowsCompact()}</section><section class="highlight"><span class="iconbox">${ic('credit',23)}</span><h2>Del diagnóstico al pago, sin perder el seguimiento.</h2><p>Revisa un presupuesto, agrega servicios o repuestos al carrito y prueba el flujo de pago con Webpay Plus en modo demostración.</p>${btn(`Explorar presupuesto ${ic('arrow',17)}`,'to-ready','primary')}<div class="mini-info">${ic('shield',16)} No se realizan cobros ni se solicitan datos bancarios.</div></section></div>`}
+function ordersView(){const o=orders.find(x=>x.id===activeOrder);return `${heading('Seguimiento','Órdenes de trabajo','Consulta el estado de cada equipo y revisa el presupuesto disponible.')}<div class="orders-layout"><section class="panel"><div class="panel-head"><h2>Selecciona una orden</h2><span class="muted">${orders.length} órdenes</span></div><div class="selector">${orders.map(ord=>`<button type="button" class="select-order" data-open="${ord.id}" aria-pressed="${activeOrder===ord.id}"><span class="order-icon">${ic('laptop',19)}</span><span class="ordertext"><span class="order-id">${ord.id}</span><strong>${ord.device}</strong><span class="meta">${ord.tech}</span><span style="display:block;margin-top:9px">${statusChip(ord.status)}</span></span>${ic('chevron',17)}</button>`).join('')}</div></section><section class="panel"><div class="detail-title"><div><div class="kicker">Orden ${o.id}</div><div class="item-title">${o.device}</div><div class="muted" style="font-size:13px">${o.client}</div></div>${statusChip(o.status)}</div><dl class="detail-grid"><div><dt>Técnico asignado</dt><dd>${o.tech}</dd></div><div><dt>Número de orden</dt><dd>${o.id}</dd></div></dl><div class="details-note"><b>Falla reportada</b>${o.problem}</div><div class="details-note"><b>Diagnóstico</b>${o.diagnosis}</div><div class="line"></div><div class="panel-head"><h2>Presupuesto de reparación</h2>${o.items.length?`<span class="muted">Valores en CLP</span>`:''}</div>${o.items.length?o.items.map(item=>`<div class="service-row"><div><div class="name">${item.label}</div><div class="descr">${item.detail}</div></div><div class="service-action"><strong class="price">${money(item.price)}</strong>${o.status==='Pagado'?`<span class="chip paid">Pagado</span>`:btn(`${ic('plus',15)} Agregar`,'add','secondary small',`data-id="${item.id}"`)}</div></div>`).join('')+`<div class="line"></div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><div class="muted" style="font-size:12px">Presupuesto total</div><strong style="font-size:22px">${money(o.items.reduce((sum,i)=>sum+i.price,0))}</strong></div>${o.status==='Pagado'?btn(`Ver comprobante ${ic('arrow',16)}`,'to-receipt','secondary'):btn(`Ir al carrito (${count()}) ${ic('arrow',16)}`,'to-cart')}</div>`:`<div class="feedback warn">${ic('info',19)}<span>El presupuesto aún no está disponible. Podrás agregar servicios cuando termine el diagnóstico.</span></div>`}</section></div>`}
+function cartView(){const entries=Object.entries(cart).filter(([id,q])=>q>0);return `${heading('Compra y pago','Tu carrito','Revisa los conceptos y confirma el total antes de iniciar un pago de prueba.',btn(`${ic('left',16)} Volver a la orden`,'to-ready','secondary'))}<div class="process-step" aria-label="Progreso de compra"><span class="step is-active"><span class="num">1</span>Carrito</span><span class="step-arrow">${ic('chevron',15)}</span><span class="step"><span class="num">2</span>Pago</span><span class="step-arrow">${ic('chevron',15)}</span><span class="step"><span class="num">3</span>Confirmación</span></div>${feedback?`<div class="feedback ${feedback.type}">${ic(feedback.type==='error'?'alert':'info',18)}<span>${feedback.text}</span></div>`:''}${!entries.length?`<section class="panel empty"><div class="empty-icon">${ic('cart',29)}</div><h2>Tu carrito está vacío</h2><p>Selecciona los servicios y repuestos de la orden OT-1042 para continuar con el pago.</p>${btn(`Ver presupuesto ${ic('arrow',17)}`,'to-ready')}</section>`:`<div class="cart-layout"><section class="panel"><div class="panel-head"><h2>Conceptos seleccionados</h2>${btn(`${ic('trash',15)} Vaciar`,'clear','danger small')}</div>${entries.map(([id,qty])=>{const item=getItem(id);return `<div class="cart-item"><span class="ci-icon">${ic(item.fixed?'wrench':'box',19)}</span><div><strong style="font-size:13px">${item.label}</strong><div class="item-sub">${item.detail}</div><button class="delete-link" type="button" data-remove="${id}" aria-label="Eliminar ${item.label}">Eliminar del carrito</button></div><div class="item-right"><strong class="price">${money(item.price*qty)}</strong><div class="qtybox"><button type="button" data-qty="-1" data-id="${id}" aria-label="Disminuir cantidad de ${item.label}" ${item.fixed||qty===1?'disabled':''}>${ic('minus',14)}</button><output aria-label="Cantidad de ${item.label}">${qty}</output><button type="button" data-qty="1" data-id="${id}" aria-label="Aumentar cantidad de ${item.label}" ${item.fixed||qty===9?'disabled':''}>${ic('plus',14)}</button></div></div></div>`}).join('')}</section><aside class="panel summary" aria-label="Resumen de compra"><div class="panel-head"><h2>Resumen del pago</h2></div><div class="summary-line"><span>Orden asociada</span><strong>OT-1042</strong></div><div class="summary-line"><span>Conceptos seleccionados</span><strong>${count()}</strong></div><div class="summary-line"><span>Subtotal</span><strong>${money(cartTotal())}</strong></div><div class="summary-total"><strong>Total a pagar</strong><b>${money(cartTotal())}</b></div>${btn(`${ic('credit',19)} Continuar con Webpay ${ic('arrow',16)}`,'start-payment','wide')}<div class="trust">${ic('shield',19)}<span>Pago exclusivamente simulado. No se solicitan tarjetas ni se hacen cobros.</span></div></aside></div>`}`}
+function receiptView(){if(!receipt)return `${heading('Finalización','Comprobante de pago','Consulta el resultado del último pago simulado.')}<section class="panel empty"><div class="empty-icon">${ic('receipt',28)}</div><h2>Sin comprobantes todavía</h2><p>Cuando simules un pago aprobado, aquí encontrarás el detalle de la operación de prueba.</p>${btn(`Revisar presupuesto ${ic('arrow',17)}`,'to-ready')}</section>`;return `${heading('Finalización','Comprobante de pago','Resultado de la simulación realizada sobre la orden OT-1042.')}<div class="process-step" aria-label="Progreso de compra"><span class="step done"><span class="num">${ic('check',15)}</span>Carrito</span><span class="step-arrow">${ic('chevron',15)}</span><span class="step done"><span class="num">${ic('check',15)}</span>Pago</span><span class="step-arrow">${ic('chevron',15)}</span><span class="step is-active"><span class="num">3</span>Confirmación</span></div><article class="receipt"><div class="receipt-icon">${ic('checkcircle',31)}</div><div class="eyebrow">Operación de demostración</div><h2>Pago aprobado (simulado)</h2><p class="muted" style="font-size:13px;margin:0">Se registró el resultado de prueba. No se ha efectuado ningún cobro.</p><dl><div><dt>Orden</dt><dd>OT-1042</dd></div><div><dt>Referencia de prueba</dt><dd>${receipt.ref}</dd></div><div><dt>Fecha</dt><dd>${receipt.date}</dd></div><div><dt>Medio</dt><dd>Webpay Plus (simulación)</dd></div><div><dt>Estado</dt><dd>${statusChip('Pagado')}</dd></div></dl><h3>Detalle del pago</h3><div class="receipt-items">${receipt.items.map(i=>`<div><span>${i.label} × ${i.qty}</span><strong>${money(i.price*i.qty)}</strong></div>`).join('')}</div><div class="receipt-sum"><span>Total de prueba</span><strong>${money(receipt.total)}</strong></div><div class="receipt-note">Comprobante académico no tributario. No acredita una transacción real con Transbank.</div><div class="receipt-actions">${btn(`${ic('left',16)} Volver al panel`,'to-panel','secondary')}${btn(`${ic('printer',17)} Imprimir comprobante`,'print')}</div></article>`}
+function closePayment(reason){paymentOpen=false;backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');if(reason){feedback={type:reason==='rejected'?'error':'warn',text:reason==='rejected'?'Pago rechazado (simulación). Puedes revisar tu carrito e intentarlo nuevamente.':'El proceso se canceló. Tus productos siguen en el carrito.'};render()}if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});else root.focus({preventScroll:true})}
+function startPayment(){if(!ready()||count()===0){feedback={type:'error',text:'Agrega al menos un concepto antes de continuar.'};render();return}lastFocus=document.activeElement;paymentOpen=true;document.getElementById('modalTotal').textContent=money(cartTotal());backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.getElementById('dialogClose').focus()}
+function settlePayment(){const items=Object.entries(cart).map(([id,qty])=>({...getItem(id),qty}));receipt={ref:`DEMO-${String(Date.now()).slice(-9)}`,date:new Date().toLocaleString('es-CL'),total:cartTotal(),items};orders.find(o=>o.id==='OT-1042').status='Pagado';cart={};closePayment();go('comprobante');showToast('Pago simulado aprobado. Comprobante disponible.')}
+function resetDemo(){if(!window.confirm('¿Restablecer el prototipo? Se perderán las órdenes nuevas, el carrito y el comprobante de prueba.'))return;orders=makeOrders();createdId=null;registrationFeedback=null;submissionLock=false;page='registro';activeOrder='OT-1042';cart={};receipt=null;feedback=null;render();showToast('Demostración restablecida.')}
+function handleClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;
+if(b.dataset.page){go(b.dataset.page);return}
+if(b.dataset.open){activeOrder=b.dataset.open;go('ordenes');return}
+if(b.dataset.remove){delete cart[b.dataset.remove];render();showToast('Concepto eliminado del carrito.');return}
+if(b.dataset.qty){const item=getItem(b.dataset.id),val=(cart[b.dataset.id]||0)+Number(b.dataset.qty);if(item.fixed||val<1||val>9)return;cart[b.dataset.id]=val;render();return}
+if(b.dataset.action){const act=b.dataset.action;
+if(act==='clear-register'){if(window.confirm('¿Limpiar todos los datos del formulario?')){const f=document.getElementById('newOrderForm');if(f){f.reset();document.getElementById('formError').hidden=true;updatePreview();}}return}if(act==='to-register'){createdId=null;registrationFeedback=null;return go('registro')}if(act==='new-again'){createdId=null;registrationFeedback=null;go('registro');return}if(act==='to-orders')return go('ordenes');if(act==='to-panel')return go('panel');if(act==='to-cart')return go('carrito');if(act==='to-receipt')return go('comprobante');
+if(act==='to-created'){activeOrder=createdId;return go('ordenes')}if(act==='to-ready'){activeOrder='OT-1042';return go('ordenes')}
+if(act==='add'){if(!ready())return;const id=b.dataset.id,item=getItem(id);cart[id]=item.fixed?1:Math.min(9,(cart[id]||0)+1);showToast(`${item.label} agregado al carrito.`);render();return}
+if(act==='clear'){if(window.confirm('¿Vaciar el carrito de compra?')){cart={};render();showToast('El carrito se ha vaciado.')}return}
+if(act==='start-payment')return startPayment();if(act==='cancel-payment')return closePayment('cancelled');if(act==='reject-payment')return closePayment('rejected');if(act==='approve-payment')return settlePayment();if(act==='print')return window.print();}}
+document.addEventListener('click',handleClick);
+document.addEventListener('submit',e=>{if(e.target.id==='newOrderForm')submitRegistration(e)});
+document.addEventListener('input',e=>{if(e.target.closest('#newOrderForm'))updatePreview()});
+document.addEventListener('change',e=>{if(e.target.closest('#newOrderForm'))updatePreview()});
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)closePayment('cancelled')});
+document.addEventListener('keydown',e=>{if(!paymentOpen)return;if(e.key==='Escape'){e.preventDefault();closePayment('cancelled')}if(e.key==='Tab'){const els=[...backdrop.querySelectorAll('button:not([disabled])')];const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.getElementById('reset').addEventListener('click',resetDemo);
+document.getElementById('logoDesktop').innerHTML=ic('wrench',24);document.getElementById('logoMobile').innerHTML=ic('wrench',19);document.getElementById('crumbChevron').innerHTML=ic('chevron',14);document.getElementById('resetIcon').innerHTML=ic('restart',15);document.getElementById('dialogClose').innerHTML=ic('x',18);document.getElementById('gatewayIcon').innerHTML=ic('credit',24);document.getElementById('approveIcon').innerHTML=ic('check',18);
+render();
+</script>
+</body>
+</html>
